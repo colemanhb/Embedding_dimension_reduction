@@ -1,0 +1,33 @@
+{
+  "dataset": "NFCorpus",
+  "split": "test",
+  "model": "intfloat/e5-large-v2",
+  "embedding_dimension": 1024,
+  "corpus_documents": 3633,
+  "evaluated_queries": 323,
+  "pca_fit_data": "document embeddings only",
+  "query_transform": "same fitted PCA model, applied after fit",
+  "query_source": "test.all.queries",
+  "qrels_source": "test.2-1-0.qrel",
+  "component_counts": [
+    1024,
+    512,
+    256,
+    128,
+    64,
+    32,
+    16,
+    8,
+    4,
+    2,
+    1
+  ],
+  "random_removal": {
+    "repeats_per_count": 10,
+    "seed": 0,
+    "selection": "uniform without replacement from original embedding dimensions",
+    "aggregation": "mean and population std over repeats"
+  },
+  "metric": "nDCG@10 (linear relevance gain)",
+  "similarity": "cosine"
+}
