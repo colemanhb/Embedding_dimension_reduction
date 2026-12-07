@@ -1,0 +1,7 @@
+{
+  "encode_s_per_doc": 0.00562688459376659,
+  "encode_s_per_query": 0.0004485114905222946,
+  "encoding_device": "cuda:0 (NVIDIA H200)",
+  "samples": 128,
+  "batch_size": 64
+}

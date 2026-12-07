@@ -1,29 +1,27 @@
-MS_MARCO/
-NF_Corpus/
+/MS_MARCO/
+/NF_Corpus/
 embedding_cache/
+.DS_Store
 .obsidian/
 *.tsv.gz
-*.png
-*.csv
-*.json
 # Cluster runs
 .hf_cache/
 slurm/logs/
 __pycache__/
-results/
 
-# BEIR datasets (large; download separately)
-nfcorpus/
-arguana/
-climate-fever/
-dbpedia-entity/
-fever/
-fiqa/
-hotpotqa/
-msmarco/
-nq/
-quora/
-scidocs/
-scifact/
-trec-covid/
-webis-touche2020/
+# BEIR datasets (large; download separately). The leading / matches only
+# the top-level folders, not results/<dataset>/.
+/nfcorpus/
+/arguana/
+/climate-fever/
+/dbpedia-entity/
+/fever/
+/fiqa/
+/hotpotqa/
+/msmarco/
+/nq/
+/quora/
+/scidocs/
+/scifact/
+/trec-covid/
+/webis-touche2020/

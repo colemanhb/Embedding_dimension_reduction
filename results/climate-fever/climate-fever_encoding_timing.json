@@ -1,0 +1,7 @@
+{
+  "encode_s_per_doc": 0.006858843632926437,
+  "encode_s_per_query": 0.0010747734688720811,
+  "encoding_device": "cuda:0 (NVIDIA L40S)",
+  "samples": 128,
+  "batch_size": 64
+}

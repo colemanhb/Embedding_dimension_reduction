@@ -1,0 +1,96 @@
+{
+  "dataset": "trec-covid",
+  "dataset_source": "trec-covid",
+  "split": "test",
+  "model": "intfloat/e5-large-v2",
+  "embedding_dimension": 1024,
+  "corpus_documents": 171332,
+  "evaluated_queries": 50,
+  "pca_fit_data": "document embeddings only",
+  "pca_solver": "full",
+  "query_transform": "same fitted PCA model, applied after fit",
+  "query_source": "queries.jsonl",
+  "qrels_source": "qrels/test.tsv",
+  "query_batch": 256,
+  "ignore_identical_ids": "auto -> off; 0 queries had their own document excluded",
+  "component_counts": [
+    1024,
+    512,
+    256,
+    128,
+    64,
+    32,
+    16,
+    8,
+    4,
+    2,
+    1
+  ],
+  "random_removal": {
+    "repeats_per_count": 10,
+    "seed": 0,
+    "selection": "uniform without replacement from original embedding dimensions",
+    "aggregation": "mean and population std over repeats"
+  },
+  "metric": "nDCG@10 (linear relevance gain)",
+  "similarity": "cosine",
+  "timing": {
+    "method": "time.perf_counter, 1 warm-up call, fastest of the timed calls",
+    "repeats_per_step": 20,
+    "repeats_per_pca_fit": 3,
+    "timed_queries": 50,
+    "pca_fit": "refit with n_components=n for each n (not the sliced fit used for accuracy)",
+    "pca_solvers_timed": [
+      "full",
+      "randomized",
+      "covariance_eigh"
+    ],
+    "fit_s_column_solver": "full",
+    "reduce_steps": "project or select dimensions, then L2-normalize",
+    "search": "exhaustive dot product + top-10 selection over all queries, divided by query count",
+    "random_removal": "one subset timed per n (cost does not depend on which dimensions)",
+    "fit_peak_memory": "tracemalloc peak during one exact PCA fit",
+    "threads_limit": null,
+    "encoding": {
+      "encode_s_per_doc": 0.043494650311913574,
+      "encode_s_per_query": 0.003753029981162399,
+      "encoding_device": "cuda:0 (Tesla P100-PCIE-16GB)",
+      "samples": 128,
+      "batch_size": 64
+    },
+    "equal_accuracy_targets_percent": [
+      99.0,
+      95.0,
+      90.0
+    ],
+    "environment": {
+      "platform": "Linux-5.14.0-687.67.1.el9_8.x86_64-x86_64-with-glibc2.34",
+      "processor": "x86_64",
+      "python": "3.11.18",
+      "numpy": "2.4.6",
+      "scikit_learn": "1.9.1",
+      "blas_threadpools": [
+        {
+          "internal_api": "openblas",
+          "num_threads": 16,
+          "version": "0.3.30"
+        },
+        {
+          "internal_api": "openblas",
+          "num_threads": 16,
+          "version": "0.3.31.188.0"
+        },
+        {
+          "internal_api": "openmp",
+          "num_threads": 16,
+          "version": null
+        },
+        {
+          "internal_api": "openmp",
+          "num_threads": 16,
+          "version": null
+        }
+      ]
+    }
+  }
+}

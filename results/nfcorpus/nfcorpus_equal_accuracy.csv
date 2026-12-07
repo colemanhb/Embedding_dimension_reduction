@@ -1,0 +1,7 @@
+target_relative_percent,run,components,relative_performance_percent,bytes_per_doc,doc_vectors_bytes,index_build_s,online_s_per_query,break_even_queries_measured,break_even_queries_flops
+99.0,pca,,,,,,,,
+99.0,random,1024,100.0,4096,14880768,0.0,2.759165633700488e-05,,
+95.0,pca,,,,,,,,
+95.0,random,1024,100.0,4096,14880768,0.0,2.759165633700488e-05,,
+90.0,pca,,,,,,,,
+90.0,random,512,92.22706960162436,2048,7440384,0.007607372011989355,2.4721250601182044e-05,,

@@ -1,0 +1,7 @@
+{
+  "encode_s_per_doc": 0.033734559171534784,
+  "encode_s_per_query": 0.03478176312546566,
+  "encoding_device": "cuda:0 (Tesla P100-PCIE-16GB)",
+  "samples": 128,
+  "batch_size": 64
+}
