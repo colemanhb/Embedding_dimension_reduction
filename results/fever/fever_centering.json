@@ -1,0 +1,9 @@
+{
+  "dataset": "fever",
+  "split": "test",
+  "documents": 5416568,
+  "queries": 6666,
+  "document_mean_length": 0.8230034781155482,
+  "query_mean_length": 0.8385784029960632,
+  "cosine_document_mean_vs_query_mean": 0.9596476701455189
+}

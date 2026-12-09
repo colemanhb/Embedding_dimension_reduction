@@ -1,0 +1,9 @@
+{
+  "dataset": "webis-touche2020",
+  "split": "test",
+  "documents": 382545,
+  "queries": 49,
+  "document_mean_length": 0.8670798194516876,
+  "query_mean_length": 0.9041858911514282,
+  "cosine_document_mean_vs_query_mean": 0.9360330730294086
+}

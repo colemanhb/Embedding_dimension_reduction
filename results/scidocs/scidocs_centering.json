@@ -1,0 +1,9 @@
+{
+  "dataset": "scidocs",
+  "split": "test",
+  "documents": 25657,
+  "queries": 1000,
+  "document_mean_length": 0.8645279421473853,
+  "query_mean_length": 0.8678029179573059,
+  "cosine_document_mean_vs_query_mean": 0.9678171088074503
+}

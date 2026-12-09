@@ -1,0 +1,9 @@
+{
+  "dataset": "hotpotqa",
+  "split": "test",
+  "documents": 5233329,
+  "queries": 7405,
+  "document_mean_length": 0.8212493598973789,
+  "query_mean_length": 0.8266310691833496,
+  "cosine_document_mean_vs_query_mean": 0.9874704474873353
+}

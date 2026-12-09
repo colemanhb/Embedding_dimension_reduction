@@ -1,0 +1,9 @@
+{
+  "dataset": "scifact",
+  "split": "test",
+  "documents": 5183,
+  "queries": 300,
+  "document_mean_length": 0.8740133065664809,
+  "query_mean_length": 0.8769331574440002,
+  "cosine_document_mean_vs_query_mean": 0.9664421806505868
+}

@@ -1,0 +1,9 @@
+{
+  "dataset": "nfcorpus",
+  "split": "test",
+  "documents": 3633,
+  "queries": 323,
+  "document_mean_length": 0.8784731907617926,
+  "query_mean_length": 0.8735415935516357,
+  "cosine_document_mean_vs_query_mean": 0.9582306319815213
+}

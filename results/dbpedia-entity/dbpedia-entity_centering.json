@@ -1,0 +1,9 @@
+{
+  "dataset": "dbpedia-entity",
+  "split": "test",
+  "documents": 4635922,
+  "queries": 400,
+  "document_mean_length": 0.823437404539397,
+  "query_mean_length": 0.833682119846344,
+  "cosine_document_mean_vs_query_mean": 0.9766819253147844
+}

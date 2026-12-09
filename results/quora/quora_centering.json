@@ -1,0 +1,9 @@
+{
+  "dataset": "quora",
+  "split": "test",
+  "documents": 522931,
+  "queries": 10000,
+  "document_mean_length": 0.8791150628668665,
+  "query_mean_length": 0.8600890040397644,
+  "cosine_document_mean_vs_query_mean": 0.9610966692681947
+}

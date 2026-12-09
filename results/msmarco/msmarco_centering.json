@@ -1,0 +1,9 @@
+{
+  "dataset": "msmarco",
+  "split": "dev",
+  "documents": 8841823,
+  "queries": 6980,
+  "document_mean_length": 0.8376805033724644,
+  "query_mean_length": 0.8425237536430359,
+  "cosine_document_mean_vs_query_mean": 0.9846067591042534
+}

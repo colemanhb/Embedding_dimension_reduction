@@ -1,0 +1,9 @@
+{
+  "dataset": "trec-covid",
+  "split": "test",
+  "documents": 171332,
+  "queries": 50,
+  "document_mean_length": 0.8741016627568329,
+  "query_mean_length": 0.9066634178161621,
+  "cosine_document_mean_vs_query_mean": 0.9672092435530667
+}

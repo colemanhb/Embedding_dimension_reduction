@@ -1,0 +1,9 @@
+{
+  "dataset": "nq",
+  "split": "test",
+  "documents": 2681468,
+  "queries": 3452,
+  "document_mean_length": 0.8241459988376781,
+  "query_mean_length": 0.8244878053665161,
+  "cosine_document_mean_vs_query_mean": 0.9808031163831329
+}

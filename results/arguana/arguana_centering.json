@@ -1,0 +1,9 @@
+{
+  "dataset": "arguana",
+  "split": "test",
+  "documents": 8674,
+  "queries": 1406,
+  "document_mean_length": 0.8595609517836426,
+  "query_mean_length": 0.87989342212677,
+  "cosine_document_mean_vs_query_mean": 0.9605079561993277
+}

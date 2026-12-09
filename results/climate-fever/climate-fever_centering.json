@@ -1,0 +1,9 @@
+{
+  "dataset": "climate-fever",
+  "split": "test",
+  "documents": 5416593,
+  "queries": 1535,
+  "document_mean_length": 0.8230033626454514,
+  "query_mean_length": 0.8761608600616455,
+  "cosine_document_mean_vs_query_mean": 0.9101473303214129
+}

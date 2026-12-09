@@ -176,6 +176,47 @@ The full set is about 33 million documents. Embedding them with E5 on a laptop w
 
 If an embed job hits its time limit, its analyze job never starts (it stays pending with reason `DependencyNeverSatisfied`). Cancel it with `scancel JOBID` and run `bash slurm/submit_all.sh DATASET` again; embedding resumes from the last finished shard. If an analyze job runs out of memory or time, raise that dataset's values in the table and resubmit; the cached embeddings are reused.
 
+### When PCA becomes cheaper: break-even plots
+
+`plot_break_even.py` reads the `_all_results.csv` files already in `results/` and makes no new measurements, so it runs in seconds on a laptop:
+
+```bash
+python plot_break_even.py                     # every dataset in results/
+python plot_break_even.py --datasets fiqa nq  # only these
+```
+
+For each accuracy target, each method uses the smallest tested n that reaches it. Each method's total cost for Q queries is then its one-time cost (fit plus reducing every document) plus Q times its per-query cost (reducing the query plus searching). The script makes these files:
+- `results/break_even_map_measured.png` and `results/break_even_map_flops.png`: decision maps with one panel per dataset, ordered by corpus size. The x-axis is the accuracy target, the y-axis is the total number of queries, and each region shows which method has the lower total cost. The black line is the break-even point, and gray marks accuracy PCA never reaches. The boundary changes in steps because only n = 1024, 512, ..., 1 were tested.
+- `results/<dataset>/<dataset>_cumulative_cost.png`: PCA's total cost divided by random removal's, against the number of queries, at the 99, 95, and 90% targets. Change the targets with `--targets`. The curve starts high because of PCA's fit, crosses 1 at break-even, and levels off at the ratio of the two methods' per-query costs.
+- `results/break_even_summary.csv`: for every dataset and every whole-number target from 50 to 99%, the n each method needs, both methods' costs, and the break-even point from measured times and from FLOPs.
+
+Measured break-even uses one shared top-10 selection time per dataset, the fastest one measured. Selecting the 10 best of N scores is the same operation for both methods. On corpora of millions of documents, though, its measured time varied about 15× between runs, because each batch allocates a temporary array of several GB. That shared time cancels out of the break-even point.
+
+The FLOP maps count arithmetic only, so copying the kept columns for random removal counts as free. On the large datasets that copy took longer than PCA's fit and projection, so the measured maps can show PCA cheaper from the first query where the FLOP maps do not.
+
+### Optional: separating centering from dimension removal
+
+Standard PCA subtracts the mean document vector before projecting. That shift alone changes cosine similarities, so PCA can score above or below the original embeddings even with all 1024 components kept. Depending on the dataset, it can go either way: from 87.7% on NFCorpus to 104.1% on Touché-2020.
+
+`run_centering.py` is a separate, optional script that separates the two effects. For each n, it compares two versions of PCA:
+- **Centered PCA:** standard PCA, the same projection the main script uses.
+- **Uncentered PCA:** the top n eigenvectors of the documents' second-moment matrix XᵀX / N, with no mean subtracted. With all components kept it is a pure rotation, so it scores exactly 100%.
+
+The gap between the two at each n is the effect of centering. The gap between uncentered PCA and 100% is the effect of removing dimensions alone. Both versions are fit on document embeddings only. The script measures only accuracy, since the two methods cost the same apart from one vector subtraction.
+
+The script needs the dataset's cached embeddings and does not load the model:
+
+```bash
+python run_centering.py --dataset-dir nfcorpus           # one dataset, locally
+bash slurm/submit_centering.sh                           # all datasets on the cluster
+bash slurm/submit_centering.sh nfcorpus quora            # only these
+```
+
+It writes three files to `results/<dataset>/`:
+- `<dataset>_centering.csv`: nDCG@10 for each method and n, with `centering_effect` rows giving centered minus uncentered in percentage points.
+- `<dataset>_centering.png`: both curves with the main run's random removal for reference, plus a bar chart of the centering effect.
+- `<dataset>_centering.json`: the lengths of the document and query mean vectors, and the cosine between them. These show how strongly the embeddings share a common direction and how far the queries sit from the document mean.
+
 ## Reference
 
 Takeshita, Sotaro, Yurina Takeshita, Daniel Ruffinelli, and Simone Paolo Ponzetto. [“Randomly Removing 50% of Dimensions in Text Embeddings has Minimal Impact on Retrieval and Classification Tasks.”](https://arxiv.org/abs/2508.17744) arXiv:2508.17744, 2025.

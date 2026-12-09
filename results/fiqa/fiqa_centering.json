@@ -1,0 +1,9 @@
+{
+  "dataset": "fiqa",
+  "split": "test",
+  "documents": 57638,
+  "queries": 648,
+  "document_mean_length": 0.8639037150043437,
+  "query_mean_length": 0.8769992589950562,
+  "cosine_document_mean_vs_query_mean": 0.9724050563616307
+}
