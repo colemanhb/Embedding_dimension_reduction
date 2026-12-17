@@ -58,6 +58,8 @@ from sentence_transformers import SentenceTransformer  # the E5 embedding model
 from sklearn.decomposition import PCA  # principal component analysis
 from threadpoolctl import threadpool_info, threadpool_limits  # BLAS thread control (installed with scikit-learn)
 
+from panel_labels import label_panels  # bold a, b, c, ... on each panel
+
 
 # ---------------------------------------------------------------------------
 # Default locations and settings
@@ -1017,6 +1019,7 @@ def write_cost_plot(path: Path, results: list[dict[str, object]], dataset_label:
              "Times are the fastest of the repeated runs. At n = 1 the BLAS library uses a slower "
              "matrix-multiply path, so scoring can take longer than at n = 2.",
              ha="center", fontsize=8, color="dimgray")
+    label_panels(axes.flat)
     fig.tight_layout()
     fig.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(fig)
@@ -1072,6 +1075,7 @@ def write_plot(path: Path, results: list[dict[str, object]], dataset_label: str)
     axes[1].set_title("Variance retained")
 
     fig.suptitle(f"{dataset_label} retrieval: document-fitted PCA vs. random dimension removal")
+    label_panels(axes)
     fig.tight_layout()  # keep labels from overlapping
     fig.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(fig)  # free the figure's memory
@@ -1195,24 +1199,45 @@ def parse_args() -> argparse.Namespace:
         default=128,
         help="Documents and queries to embed when timing E5 encoding (0 skips it and avoids loading the model)",
     )
+    parser.add_argument(
+        "--plot-only",
+        action="store_true",
+        help="Redraw the figures from an existing <dataset>_all_results.csv, without loading data or embeddings",
+    )
     return parser.parse_args()
 
 
 # ---------------------------------------------------------------------------
 # Main experiment
 # ---------------------------------------------------------------------------
+def replot(output_dir: Path, dataset_name: str, dataset_label: str) -> None:
+    """Redraw both figures from the saved <dataset>_all_results.csv."""
+    all_results_path = output_dir / f"{dataset_name}_all_results.csv"
+    if not all_results_path.is_file():
+        raise FileNotFoundError(f"No saved results to plot: {all_results_path}")
+    with all_results_path.open(encoding="utf-8") as stream:
+        results: list[dict[str, object]] = list(csv.DictReader(stream))
+    plot_path = output_dir / f"{dataset_name}_pca_analysis.png"
+    write_plot(plot_path, results, dataset_label)
+    print(f"Saved {plot_path}")
+    if results[0].get("index_build_s", "") != "":  # blank when the run used --skip-timing
+        cost_plot_path = output_dir / f"{dataset_name}_accuracy_vs_cost.png"
+        write_cost_plot(cost_plot_path, results, dataset_label)
+        print(f"Saved {cost_plot_path}")
+
+
 def main() -> None:
     args = parse_args()
 
     # Check inputs up front so mistakes fail immediately, not after a long
     # embedding step.
     if args.dataset_dir is not None:
-        if not args.dataset_dir.is_dir():
+        if not args.dataset_dir.is_dir() and not args.plot_only:
             raise FileNotFoundError(f"Dataset folder not found: {args.dataset_dir}")
         # Folder name, e.g. "trec-covid"; it names the cache files and outputs.
         dataset_name = args.dataset_dir.resolve().name.lower()
     else:
-        if not args.archive.is_file():
+        if not args.archive.is_file() and not args.plot_only:
             raise FileNotFoundError(
                 f"NFCorpus archive not found: {args.archive}. "
                 "For a BEIR-format folder, pass --dataset-dir instead (e.g. --dataset-dir nfcorpus)."
@@ -1221,6 +1246,9 @@ def main() -> None:
     dataset_label = "NFCorpus" if dataset_name == "nfcorpus" else dataset_name
     if args.output_dir is None:
         args.output_dir = DEFAULT_RESULTS_DIR / dataset_name
+    if args.plot_only:
+        replot(args.output_dir, dataset_name, dataset_label)
+        return
     if args.timing_queries < 1:
         raise ValueError("--timing-queries must be positive")
     if args.batch_size < 1:

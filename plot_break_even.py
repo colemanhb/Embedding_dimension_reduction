@@ -53,6 +53,8 @@ import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
+from panel_labels import label_panels
+
 DEFAULT_RESULTS_DIR = Path(__file__).parent / "results"
 
 # Same hues as the other plots: PCA blue, random removal red.
@@ -192,6 +194,7 @@ def write_map(path: Path, datasets: list[dict], kind: str, min_target: float) ->
         ax.tick_params(labelsize=8)
     for ax in list(axes.flat)[len(datasets):]:
         ax.axis("off")
+    label_panels(list(axes.flat)[:len(datasets)])
     for ax in axes[:, 0]:
         ax.set_ylabel("Total queries answered", fontsize=9)
     for ax in axes[-1, :]:
@@ -271,6 +274,7 @@ def write_cumulative(path: Path, dataset: dict, targets: list[float]) -> None:
         axes[row_index, 0].set_ylabel(f"PCA total cost / random total cost\n({source})", fontsize=9)
     for ax in axes[-1]:
         ax.set_xlabel("Queries answered")
+    label_panels(axes.flat)
     handles = [
         Patch(facecolor=REGION_COLORS[PCA_CHEAPER], label="Below 1: PCA has the lower total cost"),
         Patch(facecolor=REGION_COLORS[RANDOM_CHEAPER], label="Above 1: random removal has the lower total cost"),

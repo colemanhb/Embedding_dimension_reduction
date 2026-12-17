@@ -1,0 +1,90 @@
+@misc{chatgpt,
+    author = {{OpenAI}},
+    year = {2024},
+    title = {{ChatGPT: A Large-Scale Generative Model for Open-Domain Chat}},
+    howpublished = {\url{https://github.com/openai/gpt-3}},
+    note = "Note: This is an example of the note field."
+}
+
+@inproceedings{raunak-etal-2019-effective,
+    title = "Effective Dimensionality Reduction for Word Embeddings",
+    author = "Raunak, Vikas  and
+      Gupta, Vivek  and
+      Metze, Florian",
+    editor = "Augenstein, Isabelle  and
+      Gella, Spandana  and
+      Ruder, Sebastian  and
+      Kann, Katharina  and
+      Can, Burcu  and
+      Welbl, Johannes  and
+      Conneau, Alexis  and
+      Ren, Xiang  and
+      Rei, Marek",
+    booktitle = "Proceedings of the 4th Workshop on Representation Learning for {NLP} ({R}ep{L}4{NLP}-2019)",
+    month = aug,
+    year = "2019",
+    address = "Florence, Italy",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/W19-4328/",
+    doi = "10.18653/v1/W19-4328",
+    pages = "235--243",
+    abstract = "Pre-trained word embeddings are used in several downstream applications as well as for constructing representations for sentences, paragraphs and documents. Recently, there has been an emphasis on improving the pretrained word vectors through post-processing algorithms. One improvement area is reducing the dimensionality of word embeddings. Reducing the size of word embeddings can improve their utility in memory constrained devices, benefiting several real world applications. In this work, we present a novel technique that efficiently combines PCA based dimensionality reduction with a recently proposed post-processing algorithm (Mu and Viswanath, 2018), to construct effective word embeddings of lower dimensions. Empirical evaluations on several benchmarks show that our algorithm efficiently reduces the embedding size while achieving similar or (more often) better performance than original embeddings. We have released the source code along with this paper."
+}
+
+@inproceedings{takeshita-etal-2025-randomly,
+    title = "Randomly Removing 50{\%} of Dimensions in Text Embeddings has Minimal Impact on Retrieval and Classification Tasks",
+    author = "Takeshita, Sotaro  and
+      Takeshita, Yurina  and
+      Ruffinelli, Daniel  and
+      Ponzetto, Simone Paolo",
+    editor = "Christodoulopoulos, Christos  and
+      Chakraborty, Tanmoy  and
+      Rose, Carolyn  and
+      Peng, Violet",
+    booktitle = "Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing",
+    month = nov,
+    year = "2025",
+    address = "Suzhou, China",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.emnlp-main.1410/",
+    doi = "10.18653/v1/2025.emnlp-main.1410",
+    pages = "27705--27726",
+    ISBN = "979-8-89176-332-6",
+    abstract = "In this paper, we study the surprising impact that truncating text embeddings has on downstream performance. We consistently observe across 6 state-of-the-art text encoders and 26 downstream tasks, that randomly removing up to 50{\%} of embedding dimensions results in only a minor drop in performance, less than 10{\%}, in retrieval and classification tasks. Given the benefits of using smaller-sized embeddings, as well as the potential insights about text encoding, we study this phenomenon and find that, contrary to what is suggested in prior work, this is not the result of an ineffective use of representation space. Instead, we find that a large number of uniformly distributed dimensions actually cause an increase in performance when removed. This would explain why, on average, removing a large number of embedding dimensions results in a marginal drop in performance. We make similar observations when truncating the embeddings used by large language models to make next-token predictions on generative tasks, suggesting that this phenomenon is not isolated to classification or retrieval tasks."
+}
+
+@inproceedings{rajaee-pilehvar-2021-fine-tuning,
+    title = "How Does Fine-tuning Affect the Geometry of Embedding Space: A Case Study on Isotropy",
+    author = "Rajaee, Sara  and
+      Pilehvar, Mohammad Taher",
+    editor = "Moens, Marie-Francine  and
+      Huang, Xuanjing  and
+      Specia, Lucia  and
+      Yih, Scott Wen-tau",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2021",
+    month = nov,
+    year = "2021",
+    address = "Punta Cana, Dominican Republic",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2021.findings-emnlp.261/",
+    doi = "10.18653/v1/2021.findings-emnlp.261",
+    pages = "3042--3049",
+    abstract = "It is widely accepted that fine-tuning pre-trained language models usually brings about performance improvements in downstream tasks. However, there are limited studies on the reasons behind this effectiveness, particularly from the viewpoint of structural changes in the embedding space. Trying to fill this gap, in this paper, we analyze the extent to which the isotropy of the embedding space changes after fine-tuning. We demonstrate that, even though isotropy is a desirable geometrical property, fine-tuning does not necessarily result in isotropy enhancements. Moreover, local structures in pre-trained contextual word representations (CWRs), such as those encoding token types or frequency, undergo a massive change during fine-tuning. Our experiments show dramatic growth in the number of elongated directions in the embedding space, which, in contrast to pre-trained CWRs, carry the essential linguistic knowledge in the fine-tuned embedding space, making existing isotropy enhancement methods ineffective."
+}
+
+@article{DBLP:journals/corr/MuBV17,
+  author       = {Jiaqi Mu and
+                  Suma Bhat and
+                  Pramod Viswanath},
+  title        = {All-but-the-Top: Simple and Effective Postprocessing for Word Representations},
+  journal      = {CoRR},
+  volume       = {abs/1702.01417},
+  year         = {2017},
+  url          = {https://doi.org/10.48550/arXiv.1702.01417},
+  doi          = {10.48550/ARXIV.1702.01417},
+  eprinttype   = {arXiv},
+  eprint       = {1702.01417},
+  timestamp    = {Thu, 01 Oct 2026 11:29:58 +0200},
+  biburl       = {https://dblp.org/rec/journals/corr/MuBV17.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}

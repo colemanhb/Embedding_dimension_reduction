@@ -1,0 +1,451 @@
+%
+% File lastname_firstname_title.tex
+%
+% Contact: pipervasicek@byu.edu
+%%
+%% Based on the style files for ACL-2015 and ACL-2019
+
+\documentclass[11pt,table,xcdraw]{article}
+\usepackage[hyperref]{tex_styles/acl2019_no_nums}
+\usepackage{float}    % lets you use [H] to pin a figure in place
+\usepackage{placeins} % gives you \FloatBarrier
+
+\usepackage{import}
+\import{./}{tex_styles/preamble.tex}
+
+\graphicspath{{images/}}
+
+\setlength\titlebox{5 cm}
+
+% Turn off hyphenation 
+%\hyphenpenalty=10000 
+%\exhyphenpenalty=10000
+
+\title{PCA vs. Random Removal for Dimensionality Reduction in Embeddings}
+
+\author{Coleman Hall-Brown \\
+  Linguistics 581, Fall 2026 \\
+  Submitted to Piper Vasicek \\
+  Department of Linguistics \\
+  Brigham Young University \\
+  {\tt challbr@byu.edu} }
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+	Over time, embeddings have become denser, but they still contain many dimensions, which makes finding the nearest embeddings in an embedding space computationally expensive. Prior researchers have designed algorithms for decreasing the size of embeddings, including by running Principal Component Analysis (PCA) and keeping a limited number of principal components or by removing random dimensions of the embeddings. However, no detailed comparison of the two techniques has been made. This research compares the two postprocessing techniques for different numbers of removed dimensions by running both PCA-based removal and random removal on embeddings based on documents from fourteen different datasets. I find that for the same number of removed dimensions, PCA almost always performs better than random removal. I also find that running PCA takes much less time than embedding. Because of these results, I conclude that it is worth it to use PCA instead of random removal for reducing the number of dimensions in embeddings because the small one-time extra computational cost results in either higher accuracy or lower computational requirement for each query. 
+\end{abstract}
+
+\section{Introduction}
+Embeddings are an important innovation in the field of natural language processing. They are vectors that represent human language, from single words to entire documents. They often have many dimensions, and each dimension generally does not have a specific meaning. The many dimensions make retrieval tasks computationally expensive. Retrieval tasks involve identifying the closest embeddings in a many-dimensional field for a given query. It is possible to decrease this computational cost using dimensionality reduction techniques, which keep some of the information contained in the embeddings but decrease the amount of space they take up. 
+
+	There are various strategies for decreasing the size of embeddings, and this paper implements and compares two: PCA and random removal. Based on this analysis, I will identify which strategy is more effective. This analysis will help researchers, programmers, and anyone else using embeddings for retrieval reduce the amount of space required to store the embeddings and/or the amount of time required to query them. 
+
+
+\section{Literature Review}
+	Postprocessing algorithms on embeddings aim to improve their performance and/or decrease their size. Research has shown that subtracting the common mean vector and removing the top principal components can increase the quality of the embeddings, although this postprocessing technique does not significantly reduce their size \citep{DBLP:journals/corr/MuBV17}. Subtracting the common mean vector involves taking the average of each embedding and subtracting it from each embedding. Removing the top principal components involves running PCA on the embeddings and removing some of the principal components with the most variance, which will be the first few dimensions in the vectors created by PCA. Subtracting the common mean vector has become a popular technique, but later research has shown that the dominant directions contain important information and the less dominant directions can be dropped with less effect on the accuracy \citep{rajaee-pilehvar-2021-fine-tuning}. The difference between these results may be due to an improvement in the algorithms for creating embeddings. 
+
+\citet{raunak-etal-2019-effective} present a postprocessing technique using PCA that reduces the number of dimensions and achieves similar or better quality than the embeddings before processing. Their algorithm subtracts the common mean and removes some dominant directions before and after removing half of the principal components of each embedding.
+
+More recently, \citet{takeshita-etal-2025-randomly} proposed a very simple postprocessing technique: randomly removing dimensions in the embedding. This technique does not use PCA, so each dimension has essentially the same variance and removing random dimensions eliminates neither the most dominant directions nor the least dominant directions. Still, their results show that the embeddings perform well after removing half of the dimensions, with the additional benefit that no computation is required to choose which dimensions to remove. 
+
+\section{Methodology}
+	I compared PCA with random removal by performing retrieval tasks on fourteen  benchmark databases. Each database contains a list of queries and a collection of documents that are relevant to the queries. The databases can be found in Table~\ref{tab:datasets}. The embedding model I used was E5 Large (e5-large-v2). \citet{takeshita-etal-2025-randomly} used the first version of this model in their research. 
+
+    \begin{table}[]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Dataset}  & \textbf{Documents} & \textbf{Queries} \\ \hline
+NFCorpus          & 3,633              & 323              \\ \hline
+SciFact           & 5,183              & 300              \\ \hline
+ArguAna           & 8,674              & 1,406            \\ \hline
+SCIDOCS           & 25,657             & 1,000            \\ \hline
+FiQA-2018         & 57,638             & 648              \\ \hline
+TREC-COVID        & 171,332            & 50               \\ \hline
+Touché-2020       & 382,545            & 49               \\ \hline
+Quora             & 522,931            & 10,000           \\ \hline
+Natural Questions & 2,681,468          & 3,452            \\ \hline
+DBPedia           & 4,635,922          & 400              \\ \hline
+HotpotQA          & 5,233,329          & 7,405            \\ \hline
+FEVER             & 5,416,568          & 6,666            \\ \hline
+Climate-FEVER     & 5,416,593          & 1,535            \\ \hline
+MS MARCO          & 8,841,823          & 6,980            \\ \hline
+\end{tabular}
+\caption{Number of documents and queries in each dataset.}
+\label{tab:datasets}
+\end{table}
+
+	First, I created a separate embedding space for each dataset based only on the documents, not the queries. The queries are not included in the original creation of the embeddings to prevent data leakage. This also makes it more realistic to the real-world situation in which the embedding database would be set up before any queries are submitted. These embeddings then go through two different postprocessing algorithms, one using PCA and the other using random removal. 
+
+	PCA is run on the document embeddings (leaving the queries out of the training again). Then, different numbers of dimensions (the top principal components) are left in while the rest are removed. The algorithm removes the least influential principal components, or the ones with the least variance. The full embedding has 1024 dimensions, which means PCA also has 1024 dimensions. The reduced embeddings have 512, 128, 64, 32, 16, 8, 4, 2, and 1 dimension. 
+
+    The PCA algorithm centers the data and then rotates it on each axis. I compared the standard PCA algorithm to a version without the centering step, but this was not the focus of my research. 
+
+	The random removal postprocessing algorithm removes the same numbers of dimensions (1024 down to 1) ten times for each number of dimensions. For the results, it takes the average of the ten.
+
+	I used each set of embeddings for retrieval to test how much information they retained. Retrieval involves finding the ten nearest document embeddings to the query. Each dataset contains a list of the most relevant documents for each query, which I compared to the actual results and quantified using nDCG@10. 
+
+The full code for the project can be found on GitHub (\url{github.com/colemanhb/ Embedding_dimension_reduction}). Embedding, PCA, random removal, and querying were all run through Slurm on the BYU supercomputer. Downloading the datasets and producing some of the figures were done locally.
+
+    \begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/trec-covid_pca_analysis.png}
+\caption{a) nDCG@10 compared to full embeddings as embedding dimensions are removed. b) variance as embedding dimensions are removed. } 
+\label{fig:treccovidpca}
+\end{figure}
+
+\section{Results}
+	First, I examined the variance retained and retrieval performance for PCA vs. random removal using different numbers of dimensions. The results are shown in Figure~\ref{fig:treccovidpca}. Then, I compared the results of standard PCA to those of an altered version of PCA with no centering step. The results are shown in Figure~\ref{fig:treccovidcentering}. 
+
+    \begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/trec-covid_centering.png}
+\caption{Centered PCA, uncentered PCA, and random removal accuracy results as embedding dimensions are removed.} 
+\label{fig:treccovidcentering}
+\end{figure}
+
+Next, I compared embeddings reduced by PCA and by random removal with the same accuracy but different numbers of dimensions. The results are shown in Figure~\ref{fig:treccovidcost}. All of the figures that compare computation requirements include both time and Floating Point Operations (FLOPs). Because I used a supercomputer with multiple users, the time is not necessarily completely accurate. A FLOP is one mathematical calculation and is proportional to how much time the programs would take if each were run independently. The number of FLOPs is not affected by how the Slurm system manages its jobs.
+
+    \begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/trec-covid_cumulative_cost.png}
+\caption{Time and FLOP comparison for reduced embeddings with at least 99\%, 95\%, and 90\% accuracy compared to unreduced embeddings.} 
+\label{fig:treccovidcost}
+\end{figure}
+
+Lastly, the time spent embedding each document and the time spent running PCA on each embedding is shown in Table~\ref{tab:timing}. 
+
+\section{Discussion}
+As shown in Figure~\ref{fig:treccovidpca}a, embeddings reduced through PCA typically performed better than embeddings of the same size reduced through random removal. This was not always true for embeddings with all dimensions or very few dimensions, but those amounts of dimensions are not as relevant to real embedding reduction. Researchers typically aim to split the size of embeddings in half when developing dimensionality reduction techniques. Figure~\ref{fig:treccovidpca}b shows one reason PCA performs better than random removal: running PCA before removing dimensions keeps as much variance in the embeddings as possible. 
+
+However, I came across the surprising result that the embeddings run through PCA with no dimensionality reduction did not always perform as well as the original embeddings, even though they had the same number of dimensions. On average across all fourteen benchmarks, the PCA embeddings with no dimensions removed scored 97.8\% of the original embeddings’ nDCG@10. Because of this result, I compared standard PCA to an altered version of PCA with no centering step. The version with no centering step and no dimensions removed scores the same as the non-processed embeddings, which means that the centering step was the reason standard PCA gave an unexpected result. Figure ~\ref{fig:treccovidcentering} shows that centered and uncentered PCA perform slightly differently but one is not consistently better than the other. I decided to continue the analysis with standard PCA.
+
+The main advantage random removal has over PCA is that it requires no computation. However, PCA can reduce embeddings more than random removal while maintaining the same accuracy. This means that each query for the PCA-reduced embeddings will take less time because the nearest neighbor algorithm for finding relevant document embeddings is less expensive for fewer dimensions. Figure~\ref{fig:treccovidcost} shows that even though PCA requires some initial computation, it can take less time than random removal once a lot of queries have been run. However, for some datasets, PCA-based removal never reaches an accuracy of 99\% or even 95\%. For other datasets, it does reach that accuracy but with the same number of kept dimensions as random removal. This means that each query takes approximately the same time for both reduced (or unreduced) embeddings. 
+
+It is hard to predict the accuracy that the postprocessing techniques will yield for each different number of dimensions removed. \citet{takeshita-etal-2025-randomly} performed an analysis on only embeddings where half of the dimensions are removed (2025). My results are not exactly the same as theirs because their original embedding space is produced from sample sentences. They found that PCA-based removal does not perform consistently better than random removal. My analysis showed that for thirteen of the fourteen datasets, PCA performed better than random removal (nfcorpus was the only exception). \citet{takeshita-etal-2025-randomly} reported 90.6\% relative performance for PCA and 95.9\% relative performance for random removal (compared to unreduced embeddings). This difference is likely due to the different way I created the embeddings. I created a separate embedding space for each dataset, while they created only one using sample sentences. Although PCA is never faster than random removal when they have the same number of dimensions, as the number of queries increases, the difference in time caused by the initial cost of running PCA becomes small compared to the time spent running the queries. Table~\ref{tab:timing} further contextualizes the time requirement for running PCA, showing that it is small compared to the time requirement for finding embeddings. 
+
+\begin{table}[]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Dataset}  & \textbf{Embedding} & \textbf{PCA} \\ \hline
+NFCorpus          & 3.0 min                 & 0.4 s             \\ \hline
+SciFact           & 4.0 min                 & 0.5 s             \\ \hline
+ArguAna           & 4.9 min                 & 0.8 s             \\ \hline
+SCIDOCS           & 17.3 min                & 1.6 s             \\ \hline
+FiQA-2018         & 30.3 min                & 3.4 s             \\ \hline
+TREC-COVID        & 2.1 h                   & 9.2 s             \\ \hline
+Touché-2020       & 35.9 min                & 21.3 s            \\ \hline
+Quora             & 27.0 min                & 32.1 s            \\ \hline
+Natural Questions & 18.9 h                  & 43.9 s            \\ \hline
+DBPedia           & 17.4 h                  & 17.8 s            \\ \hline
+HotpotQA          & 6.8 h                   & 34.4 s            \\ \hline
+FEVER             & 10.5 h                  & 23.6 s            \\ \hline
+Climate-FEVER     & 10.3 h                  & 52.0 s            \\ \hline
+MS MARCO          & 7.9 h                   & 7.0 min           \\ \hline
+\end{tabular}
+\caption{Time required to embed documents and run PCA on embeddings for each dataset. Units used for measuring time are inconsistent because the times varied widely}
+\label{tab:timing}
+\end{table}
+
+
+\section{Conclusion}
+	My results show that PCA is usually worth using rather than random removal for postprocessing, even though random removal does not require any extra computation. However, the number of dimensions someone removes will depend on their goals and purposes for using an embedding system. For example, if an accuracy of 90\% of the unreduced embeddings’ accuracy is good enough for a group using an embedding database, they may be able to reduce the original embeddings to a quarter of their original size using PCA. Alternatively, if the accuracy of the reduced embeddings is more important, halving the size of embeddings using PCA will almost always yield more accurate reduced embeddings than those produced through randomly removing all dimensions. This accuracy comes at the cost of more computation time, but the time required to run PCA on the embeddings is usually less than 1\% of the time required to embed the documents. 
+
+One major limitation of my research is that there is no completely reliable data on timing for each algorithm because I ran the files on a shared cluster. Additionally, I kept my PCA postprocessing algorithm very simple, which was on purpose, but there may be extra steps that make the algorithm better. For example, I didn't focus much on non-centering because that wasn't the focus of this research and it didn't have an obvious advantage, but doing a more detailed study specifically on that may yield different results. 
+
+There are various other opportunities for future research based on this research. Future researchers could examine other alternatives for postprocessing that reduces the size of embeddings. An interesting technique to analyze would be quantization, which does not decrease the number of dimensions but decreases the amount of space that each dimension takes up. 
+
+Another way future researchers could extend this research is by creating a more robust technique for deciding how many dimensions PCA can remove and still output accurate enough results. This research might involve looking for certain features in datasets that indicate how well they will perform after running PCA on them. For example, do datasets that result in embeddings with low variance require fewer principal components to maintain a satisfactory accuracy?
+
+Finally, a detail that set my research apart from previous research was my analysis of different amounts of dimension removal. Future research could analyze even more amounts of dimension removal. This more detailed analysis would help in comparing postprocessing via PCA vs. random removal by accuracy. 
+
+
+% This will automatically generate the References section. You do not need to add a References section manually.
+%\nocite{*}
+\bibliographystyle{bib_styles/acl_natbib_no_note}
+\bibliography{biblio}
+
+\clearpage
+\appendix
+
+\section{Additional Figures}
+\label{sec:appendix}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/nfcorpus_pca_analysis.png}
+\caption{PCA vs random removal on NFCorpus.}
+\label{fig:nfcorpus}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/scifact_pca_analysis.png}
+\caption{PCA vs random removal on SciFact.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/arguana_pca_analysis.png}
+\caption{PCA vs random removal on Arguana.}
+\label{fig:arguana}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/scidocs_pca_analysis.png}
+\caption{PCA vs random removal on SciDocs.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/fiqa_pca_analysis.png}
+\caption{PCA vs random removal on FiQa.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/webis-touche2020_pca_analysis.png}
+\caption{PCA vs random removal on Touché-2020.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/quora_pca_analysis.png}
+\caption{PCA vs random removal on Quora.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/nq_pca_analysis.png}
+\caption{PCA vs random removal on Natural Questions.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/dbpedia-entity_pca_analysis.png}
+\caption{PCA vs random removal on DBPedia.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/hotpotqa_pca_analysis.png}
+\caption{PCA vs random removal on HotpotQA.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/fever_pca_analysis.png}
+\caption{PCA vs random removal on FEVER.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/climate-fever_pca_analysis.png}
+\caption{PCA vs random removal on Climate-FEVER.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/msmarco_pca_analysis.png}
+\caption{PCA vs random removal on MS Marco.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/nfcorpus_centering.png}
+\caption{Uncentered PCA on NFCorpus.}
+\label{fig:nfcorpus}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/scifact_centering.png}
+\caption{Uncentered PCA on SciFact.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/arguana_centering.png}
+\caption{Uncentered PCA on Arguana.}
+\label{fig:arguana}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/scidocs_centering.png}
+\caption{Uncentered PCA on SciDocs.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/fiqa_centering.png}
+\caption{Uncentered PCA on FiQa.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/webis-touche2020_centering.png}
+\caption{Uncentered PCA on Touché-2020.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/quora_centering.png}
+\caption{Uncentered PCA on Quora.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/nq_centering.png}
+\caption{Uncentered PCA on Natural Questions.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/dbpedia-entity_centering.png}
+\caption{Uncentered PCA on DBPedia.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/hotpotqa_centering.png}
+\caption{Uncentered PCA on HotpotQA.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/fever_centering.png}
+\caption{Uncentered PCA on FEVER.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/climate-fever_centering.png}
+\caption{Uncentered PCA on Climate-FEVER.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/msmarco_centering.png}
+\caption{Uncentered PCA on MS Marco.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/nfcorpus_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on NFCorpus.}
+\label{fig:nfcorpus}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/scifact_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on SciFact.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/arguana_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on Arguana.}
+\label{fig:arguana}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/scidocs_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on SciDocs.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/fiqa_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on FiQa.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/webis-touche2020_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on Touché-2020.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/quora_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on Quora.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/nq_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on Natural Questions.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/dbpedia-entity_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on DBPedia.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/hotpotqa_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on HotpotQA.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/fever_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on FEVER.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/climate-fever_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on Climate-FEVER.}
+\label{fig:scifact}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/figures/msmarco_cumulative_cost.png}
+\caption{Cumulative cost by accuracy on MS Marco.}
+\label{fig:scifact}
+\end{figure}
+
+\end{document}

@@ -45,6 +45,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+from panel_labels import label_panels
 from run_nfcorpus_pca import (
     COMPONENT_COUNTS,
     DEFAULT_CACHE_DIR,
@@ -164,6 +165,7 @@ def write_plot(path: Path, rows: list[dict[str, object]], random_rows: list[dict
     left.set_xticks(counts, [str(c) for c in counts])
     left.legend(fontsize=8)
     fig.suptitle(f"{label}: how much of PCA's result comes from centering")
+    label_panels([left, right])
     fig.tight_layout()
     fig.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(fig)

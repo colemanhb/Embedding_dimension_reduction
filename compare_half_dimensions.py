@@ -39,6 +39,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import plot_break_even as be
+from panel_labels import label_panels
 
 QUERY_RANGE = (1.0, 1e9)
 
@@ -140,6 +141,7 @@ def plot(path: Path, datasets: list[dict], entries: list[dict], kind: str, compo
         ax.tick_params(labelsize=8)
     for ax in list(axes.flat)[len(entries):]:
         ax.axis("off")
+    label_panels(list(axes.flat)[:len(entries)])
     for ax in axes[:, 0]:
         ax.set_ylabel(f"Total cost ({unit})", fontsize=9)
     for ax in axes[-1, :]:
